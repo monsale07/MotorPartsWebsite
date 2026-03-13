@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+<style>
+/* --- MOTOSHOPPING THEME COLORS --- */
+body { 
+    margin:0; 
+    font-family: Arial, sans-serif; 
+    /* Dark Gradient Background */
+    background: linear-gradient(135deg, #1f1f1f 0%, #0a0a0a 100%); 
+    color: #e0e0e0; /* Light text color */
+}
+header { 
+    background:#2c2c2c; /* Dark Grey Header */
+    color:#ff4500; /* Orange Accent */
+    padding:15px; 
+    text-align:center; 
+    font-size:24px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+.container { 
+    display:flex; 
+    height: calc(100vh - 74px); 
+}
+.sidebar { 
+    width:260px; 
+    background:#2c2c2c; 
+    border-right: 2px solid #ff4500; 
+    display:flex; 
+    flex-direction:column; 
+    padding:20px; 
+}
+
+.profile { display: none; } 
+
+.logout-btn { 
+    background:#ff4500; /* Orange Primary Button */
+    color:white; 
+    border:none; 
+    padding:12px; 
+    border-radius:5px; 
+    cursor:pointer; 
+    font-size:16px; 
+    font-weight: bold;
+    transition: background 0.3s;
+    margin-top: 20px; /* Pushed the button down */
+}
+.logout-btn:hover {
+    background: #e63900;
+}
+
+.content { 
+    flex:1; 
+    padding:20px; 
+    overflow-y:auto;
+    background: #383838; /* Darker Content Background */
+}
+h3 {
+    color: #ff4500; /* Orange accent for section headers */
+    border-bottom: 2px solid #555;
+    padding-bottom: 5px;
+    margin-top: 30px;
+}
+/* New style for H3 inside the sidebar */
+.sidebar h3 {
+    margin-top: 0 !important; /* Removed top margin */
+    margin-bottom: 15px;
+    font-size: 1.25rem;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #ff4500; /* Brighter line in the sidebar */
+}
+
+/* Add Product Form */
+.add-product { 
+    background:#2c2c2c; 
+    padding:15px; 
+    border-radius:8px; 
+    margin-bottom:20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+.add-product input, .add-product button, .add-product .action-buttons { 
+    display:block; 
+    width:50%; /* THIS ENLARGES IT */
+    margin:10px 0; 
+    padding:5px; 
+    box-sizing: border-box;
+    border-radius: 5px;
+}
+.add-product input:not([type="file"]) {
+    padding: 8px; /* Slightly bigger padding for better feel */
+}
+
+.add-product input {
+    background: #444; 
+    color: #e0e0e0;
+    border: 1px solid #555;
+}
+.add-product .action-buttons {
+    display: flex;
+    gap: 10px;
+    width: 50%; /* Match input width */
+    margin: 10px 0;
+    padding: 0;
+}
+.add-product .action-buttons button { 
+    flex: 1;
+    margin: 0;
+    padding: 8px;
+    font-weight: bold;
+    cursor:pointer;
+    border: none;
+    transition: background 0.3s;
+}
+
+/* Search Bar */
+.search-bar { 
+    position:sticky; 
+    top:0; 
+    z-index:100; 
+    background:#383838; 
+    padding:10px 0; 
+    display:flex; 
+    gap:10px; 
+    border-bottom:2px solid #ff4500; 
+    margin-bottom:10px; 
+}
+.search-bar input { 
+    flex:1; 
+    padding:8px 12px; 
+    border:1px solid #555; 
+    border-radius:4px; 
+    background: #2c2c2c; 
+    color: #e0e0e0;
+}
+.back-btn { 
+    padding:8px 15px; 
+    cursor:pointer; 
+    border:none; 
+    background:#555; 
+    color:white; 
+    border-radius:5px; 
+}
+
+/* Product Grid */
+.product-grid { 
+    display:grid; 
+    grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); 
+    gap:20px; 
+    margin-top:10px; 
+}
+.product-card { 
+    background:#2c2c2c; 
+    border-radius:8px; 
+    padding:15px; 
+    display:flex; 
+    flex-direction:column; 
+    align-items:center; 
+    text-align:center; 
+    box-shadow:0 4px 10px rgba(0,0,0,0.5);
+}
+.product-card img { 
+    width:100%; 
+    max-height:140px; 
+    object-fit:cover; 
+    border-radius:5px; 
+    margin-bottom: 10px;
+}
+.product-card h4 {
+    color: #e0e0e0;
+    margin: 5px 0;
+}
+.product-card p {
+    color: #aaa;
+    margin: 2px 0;
+}
+/* New Button Container for Edit and Delete */
+.product-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    width: 100%;
+}
+.product-actions button { 
+    flex: 1;
+    padding:8px 10px; 
+    cursor:pointer; 
+    border:none; 
+    border-radius:5px; 
+    color:white;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+.product-actions button.edit-btn {
+    background: #007bff; /* Blue for Edit */
+}
+.product-actions button.edit-btn:hover {
+    background: #0056b3;
+}
+.product-actions button.delete-btn {
+    background:#ff4500; /* Orange for Delete */
+}
+.product-actions button.delete-btn:hover {
+    background: #e63900;
+}
+
+
+/* Cart Notifications (Orders) - Retained styles but adjusted for sidebar fit */
+.notifications { 
+    margin-top:0; 
+    background:#2c2c2c; 
+    padding:0; 
+    border-radius:8px; 
+    flex-grow: 1; 
+    overflow-y:auto; 
+    list-style: none; 
+    padding-left: 0;
+    box-shadow: none; 
+}
+.notifications li { 
+    padding:10px; 
+    border-bottom:1px dashed #555; 
+    display:flex; 
+    flex-direction: column; 
+    align-items: flex-start;
+    font-size:12px; 
+    background: #383838; 
+    margin-bottom: 5px; 
+    border-radius: 4px;
+}
+.notifications li:last-child {
+    border-bottom: none;
+}
+.order-header {
+    display: flex;
+    align-items: flex-start; 
+    width: 100%;
+    margin-bottom: 5px;
+}
+.notifications li img { 
+    width:40px; 
+    height:40px; 
+    border-radius:50%; 
+    object-fit:cover; 
+    border: 2px solid #ff4500; 
+    flex-shrink: 0;
+    margin-right: 10px; 
+}
+.order-details {
+    flex-grow: 1;
+    overflow: hidden; 
+}
+.order-details strong {
+    color: #ff4500; 
+    font-size: 1em; 
+    display: block; 
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; 
+}
+.order-details small {
+    display: block;
+    color: #aaa;
+    margin-top: 2px;
+    font-size: 0.75em; 
+}
+
+/* Status Update Block - Removed 'display: none;' to show the button */
+.status-update {
+    display: flex; 
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    margin-top: 5px;
+    justify-content: flex-end; /* Push button to the right */
+}
+
+/* INPUT FIELD AND UPDATE BUTTON ARE HIDDEN (For compact sidebar) */
+.status-update input, 
+.status-update button.update-btn {
+    display: none !important;
+}
+
+/* CHANGE STYLE OF DELETE BUTTON TO FIT */
+.status-update button.delete-btn {
+    background: #4CAF50; /* Green for Delivered/Done */
+    color: white;
+    padding: 4px 8px; /* Smaller padding */
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 0.75em;
+    font-weight: bold;
+    margin-left: auto; /* Ensure it's on the right */
+}
+.status-update button.delete-btn:hover {
+    background: #45a049;
+}
+
+.status-text {
+    color: #00ff00; 
+    font-weight: bold;
+    margin-top: 5px;
+    display: block;
+    font-size: 0.8em;
+}
+
+footer { 
+    background:#2c2c2c; 
+    color:white; 
+    padding:10px; 
+    text-align:center;
+}
+</style>
+</head>
+<body>
+<header>ADMIN DASHBOARD ⚙️</header>
+<div class="container">
+
+<div class="sidebar">
+    <!-- --- MOVED HERE: CART NOTIFICATIONS --- -->
+    <div style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0;">
+        <h3>Cart Notifications</h3>
+        <!-- The notificationList is the scrollable container -->
+        <ul class="notifications" id="notificationList"></ul>
+    </div>
+    <!-- --- END CART NOTIFICATIONS --- -->
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="content">
+<!-- --- PRODUCT ADD/EDIT FORM (Modified) --- -->
+<div class="add-product" id="productForm">
+    <h3 id="formTitle">Add New Product</h3>
+    <!-- Hidden input for the index to edit, -1 for Add mode -->
+    <input type="hidden" id="productIndex" value="-1"> 
+    <input type="text" id="pname" placeholder="Product Name">
+    <input type="number" id="pprice" placeholder="Price (₱)">
+    <input type="number" id="pquantity" placeholder="Initial Stock Quantity">
+    <!-- File input (required for new product) -->
+    <input type="file" id="pimage" accept="image/*">
+    <p id="imageHint" style="font-size: 0.8em; color: #aaa; margin-top: -5px; margin-bottom: 15px; display: none;">
+        *Leave the image field blank if you are editing and don't want to change the image.
+    </p>
+
+    <div class="action-buttons">
+        <button id="mainActionButton" onclick="saveProduct()">Add Product</button>
+        <!-- Cancel button (Only appears in Edit mode) -->
+        <button id="cancelButton" onclick="setFormMode('add')" style="display: none; background: #555;">Cancel Edit</button>
+    </div>
+</div>
+<!-- --- END PRODUCT ADD/EDIT FORM --- -->
+
+<div class="search-bar">
+<button class="back-btn" onclick="resetSearch()">Show All</button>
+<input type="text" id="searchInput" placeholder="Search products..." onkeyup="filterProducts()">
+</div>
+<div class="product-grid" id="productGrid"></div>
+
+</div>
+</div>
+<footer>© 2025 Admin Dashboard — All Rights Reserved</footer>
+
+<!-- Modal/Message Box HTML (Used to replace alert() and confirm()) -->
+<div id="customModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; justify-content:center; align-items:center;">
+    <div style="background:#2c2c2c; padding:25px; border-radius:10px; box-shadow:0 0 20px rgba(0,0,0,0.9); max-width:400px; width:90%; text-align:center;">
+        <h4 id="modalTitle" style="color:#ff4500; margin-top:0;"></h4>
+        <p id="modalMessage" style="color:#e0e0e0; margin-bottom:20px;"></p>
+        <div id="modalButtons" style="display:flex; justify-content:center; gap:15px;">
+            <button id="modalConfirmBtn" style="background:#ff4500; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold; transition:background 0.3s;">OK</button>
+            <button id="modalCancelBtn" style="background:#555; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold; transition:background 0.3s;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Simple Notification Box -->
+<div id="notificationBox" style="position:fixed; top:20px; right:20px; background:#4CAF50; color:white; padding:15px 25px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.5); z-index:1001; display:none; opacity:0; transition:opacity 0.5s, transform 0.5s; transform:translateX(100%);">
+    <span id="notificationMessage"></span>
+</div>
+
+<script>
+    // Ensure all functions are global and accessible.
+
+    // Check if admin is logged in (Replaced with modal message to prevent navigation error)
+    if(localStorage.getItem('adminLoggedIn')!=='true'){
+        showAlertModal('Authentication Check', 'In a real browser, you would be redirected to login.html now.');
+    }
+
+    // Start by retrieving existing products
+    let products = JSON.parse(localStorage.getItem('products') || '[]');
+    
+    // --- UTILITY FUNCTIONS ---
+    function saveToLocalStorage() {
+        localStorage.setItem('products', JSON.stringify(products));
+    }
+
+    // --- UI HELPER FUNCTIONS (Replacing Alert/Confirm) ---
+    function showNotification(message, isError = false) {
+        const box = document.getElementById('notificationBox');
+        const msg = document.getElementById('notificationMessage');
+        
+        msg.textContent = message;
+        box.style.background = isError ? '#ff4500' : '#4CAF50';
+        box.style.display = 'block';
+        setTimeout(() => {
+            box.style.opacity = '1';
+            box.style.transform = 'translateX(0)';
+        }, 10); // Small delay for transition to work
+
+        // Auto-hide after 3 seconds
+        setTimeout(() => {
+            box.style.opacity = '0';
+            box.style.transform = 'translateX(100%)';
+            // Use transition end or final timeout to hide the display property
+            setTimeout(() => {
+                box.style.display = 'none';
+            }, 500); 
+        }, 3000);
+    }
+
+    function showConfirmModal(title, message, callback) {
+        const modal = document.getElementById('customModal');
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalMessage').textContent = message;
+        
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        const cancelBtn = document.getElementById('modalCancelBtn');
+        
+        // Setup for confirmation
+        confirmBtn.textContent = 'Confirm';
+        confirmBtn.style.background = '#ff4500';
+        cancelBtn.style.display = 'inline-block';
+
+        modal.style.display = 'flex';
+
+        // Clear previous listeners
+        confirmBtn.onclick = null;
+        cancelBtn.onclick = null;
+
+        confirmBtn.onclick = function() {
+            modal.style.display = 'none';
+            callback(true);
+        };
+        cancelBtn.onclick = function() {
+            modal.style.display = 'none';
+            callback(false);
+        };
+    }
+    
+    // For simple OK alerts
+    function showAlertModal(title, message) {
+        const modal = document.getElementById('customModal');
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalMessage').textContent = message;
+
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        const cancelBtn = document.getElementById('modalCancelBtn');
+
+        // Setup for alert
+        confirmBtn.textContent = 'OK';
+        confirmBtn.style.background = '#007bff';
+        cancelBtn.style.display = 'none';
+
+        modal.style.display = 'flex';
+
+        // Clear the previous listener
+        confirmBtn.onclick = null;
+        confirmBtn.onclick = function() {
+            modal.style.display = 'none';
+        };
+    }
+    // --- END UI HELPER FUNCTIONS ---
+
+
+    // --- PRODUCT MANAGEMENT FUNCTIONS (CRUD) ---
+
+    // RENDER: Updated to include the Edit button
+    function renderProducts(items){
+        if(!items)items=products;
+        var grid=document.getElementById('productGrid');
+        grid.innerHTML='';
+        for(var i=0;i<items.length;i++){
+            var p=items[i];
+            // Find the index of the product in the original array
+            const originalIndex = products.findIndex(prod => prod.name === p.name && prod.price === p.price);
+
+            grid.innerHTML+='<div class="product-card">'+
+                '<img src="'+(p.image || 'default_product.jpg')+'" alt="'+p.name+'"><h4>'+p.name+'</h4><p>₱'+p.price+'</p><p>Stock: '+(p.quantity>0?p.quantity:'Out of Stock')+'</p>'+
+                '<div class="product-actions">'+
+                    // EDIT Button 
+                    '<button class="edit-btn" onclick="editProduct('+originalIndex+')">Edit</button>'+
+                    // DELETE Button
+                    '<button class="delete-btn" onclick="deleteProduct('+originalIndex+')">Delete</button>'+
+                '</div>'+
+                '</div>';
+        }
+    }
+
+    // CREATE / UPDATE: Adjusted to ensure correct image and error handling
+    function saveProduct(){
+        const index = document.getElementById('productIndex').value;
+        const name = document.getElementById('pname').value.trim();
+        const price = document.getElementById('pprice').value.trim();
+        const quantity = document.getElementById('pquantity').value.trim();
+        const file = document.getElementById('pimage').files[0];
+        
+        const isAddMode = index === '-1';
+
+        // 1. Basic validation (text inputs)
+        if(!name || !price || !quantity){
+            showAlertModal('Validation Error', 'Product Name, Price, and Quantity must be completed!'); 
+            return;
+        }
+
+        // 2. New product image validation (mandatory for add mode)
+        if (isAddMode && !file) {
+            showAlertModal('Validation Error', 'Image file is required for a new product. Please select an image to proceed.'); 
+            return;
+        }
+
+        // Prepare the data structure
+        const productData = {
+            name: name,
+            price: Number(price),
+            quantity: Number(quantity),
+            // Preserve comments if editing
+            comments: (!isAddMode && products[index] && products[index].comments) ? products[index].comments : [] 
+        };
+
+        // Helper function to finalize the save process
+        const finalizeSave = (imageUrl) => {
+            if (isAddMode) {
+                // ADD MODE (CREATE)
+                productData.image = imageUrl;
+                products.push(productData);
+                showNotification('Product added successfully!');
+            } else {
+                // EDIT MODE (UPDATE)
+                const existingProduct = products[index];
+                // Use the new image (imageUrl) or keep the old one if imageUrl is null
+                productData.image = imageUrl || existingProduct.image; 
+                products[index] = productData;
+                showNotification('Product updated successfully!');
+            }
+
+            saveToLocalStorage();
+            renderProducts();
+            renderNotifications(); // Ensure the sidebar is refreshed
+            setFormMode('add'); // Reset the form to Add mode
+            
+            // Clear the inputs
+            document.getElementById('pname').value = '';
+            document.getElementById('pprice').value = '';
+            document.getElementById('pquantity').value = '';
+            document.getElementById('pimage').value = '';
+        };
+
+
+        // 3. Image Processing
+        if (file) {
+            // Has a new image file, read it asynchronously
+            const reader = new FileReader();
+            
+            // Success handler
+            reader.onload = function(e){
+                finalizeSave(e.target.result); // Pass the base64 image data
+            };
+            
+            // ERROR handler - This fixes the potential failure point
+            reader.onerror = function(e){
+                showAlertModal('Image Read Error', 'There was an error reading the image file. Please try a different image.');
+                console.error("FileReader failed to read image:", e);
+                // finalizeSave will not be called, so the product will not be saved.
+            };
+
+            reader.readAsDataURL(file);
+        } else {
+            // No new image file (Only allowed in EDIT mode)
+            finalizeSave(null); 
+        }
+    }
+    
+    // EDIT: Load the product data into the form
+    function editProduct(i){
+        const product = products[i];
+        
+        document.getElementById('pname').value = product.name;
+        document.getElementById('pprice').value = product.price;
+        document.getElementById('pquantity').value = product.quantity;
+        document.getElementById('pimage').value = ''; // Clear the file input
+        
+        // Change the form mode
+        setFormMode('edit', i);
+        
+        // Scroll down to the form
+        document.getElementById('productForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // UI: Changes the form between Add and Edit mode
+    function setFormMode(mode, index = -1) {
+        const title = document.getElementById('formTitle');
+        const actionButton = document.getElementById('mainActionButton');
+        const cancelButton = document.getElementById('cancelButton');
+        const indexInput = document.getElementById('productIndex');
+        const imageHint = document.getElementById('imageHint');
+
+        if (mode === 'edit') {
+            title.textContent = 'Edit Product';
+            actionButton.textContent = 'Update Product';
+            actionButton.style.background = '#ff4500'; // Orange for update
+            cancelButton.style.display = 'block';
+            indexInput.value = index;
+            imageHint.style.display = 'block';
+        } else { // 'add' mode
+            title.textContent = 'Add New Product';
+            actionButton.textContent = 'Add Product';
+            actionButton.style.background = '#007bff'; // Blue for add
+            cancelButton.style.display = 'none';
+            indexInput.value = '-1';
+            imageHint.style.display = 'none';
+
+            // Clear the inputs when returning to Add mode
+            document.getElementById('pname').value = '';
+            document.getElementById('pprice').value = '';
+            document.getElementById('pquantity').value = '';
+            document.getElementById('pimage').value = '';
+        }
+    }
+
+    // DELETE: Delete product function (Using Custom Modal)
+    function deleteProduct(i){
+        showConfirmModal('Confirm Delete', 'Are you sure you want to delete this product?', function(confirmed) {
+            if (confirmed) {
+                products.splice(i,1);
+                saveToLocalStorage();
+                renderProducts();
+                setFormMode('add'); 
+                showNotification('Product successfully deleted!');
+            }
+        });
+    }
+
+    function filterProducts(){
+        var term=document.getElementById('searchInput').value.toLowerCase();
+        renderProducts(products.filter(function(p){return p.name.toLowerCase().includes(term);}));
+    }
+
+    function resetSearch(){
+        document.getElementById('searchInput').value='';
+        renderProducts();
+    }
+
+    // --- ORDER / NOTIFICATION MANAGEMENT FUNCTIONS ---
+
+    // Render orders
+    function renderNotifications(){
+        var list=document.getElementById('notificationList');
+        var orders=JSON.parse(localStorage.getItem('orders')||'[]'); 
+        list.innerHTML='';
+        
+        orders.slice().reverse().forEach(function(o, displayIndex) { 
+            const realIndex = (orders.length - 1) - displayIndex;
+            
+            var li=document.createElement('li');
+            li.setAttribute('data-index', realIndex); 
+            
+            var avatarSrc = o.avatar || 'default_profile.jpg';
+            var status = o.status || "Pending confirmation";
+            
+            li.innerHTML=`
+                <div class="order-header">
+                    <img src="${avatarSrc}" alt="${o.customer} Avatar">
+                    <div class="order-details">
+                        <strong>${o.customer}</strong> bought <strong>${o.productName}</strong> x${o.quantity}<br>
+                        <small>Order Placed: ${o.time}</small>
+                    </div>
+                </div>
+                
+                <span class="status-text" id="statusText${realIndex}">Status: ${status}</span>
+                
+                <div class="status-update"> 
+                    <!-- Input and update button are hidden in CSS -->
+                    <input type="text" id="statusInput${realIndex}" placeholder="e.g. 3-5 working days...">
+                    <button class="update-btn" onclick="updateOrderStatus(${realIndex})">Set Delivery Date</button>
+                    <!-- THIS IS THE DELETION BUTTON (Delivered / Done) -->
+                    <button class="delete-btn" onclick="deleteOrder(${realIndex})">Done</button>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+    }
+
+    // Update Status (This is disabled/placeholder because the input is hidden)
+    function updateOrderStatus(index) {
+        // This functionality is just a placeholder because the input field is hidden in the sidebar.
+        showAlertModal('Function Disabled', 'Status updates are disabled in the sidebar view. Please check the main order list page (if available) to update.');
+        return; 
+    }
+
+    // Delete Order (Using Custom Modal) - This removes the notification
+    function deleteOrder(index) {
+        showConfirmModal("Confirm Completion", "Mark order as delivered and remove from notifications?", function(confirmed) {
+            if (confirmed) {
+                let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+                
+                // Remove the order using the correct index
+                orders.splice(index, 1);
+                
+                // Save the updated list back to localStorage
+                localStorage.setItem('orders', JSON.stringify(orders));
+                
+                // Re-render the list
+                renderNotifications();
+                showNotification('Order marked as delivered and removed.');
+            }
+        });
+    }
+
+    // MODIFIED: Replaced navigation with modal message.
+    function logout(){
+        localStorage.removeItem('adminLoggedIn');
+        showAlertModal('Logout Successful', 'You have been logged out. In a real browser deployment, you would now be redirected to the login page.');
+        
+        // Optional: Clear content to simulate a fresh state
+        document.getElementById('productGrid').innerHTML = '';
+        document.getElementById('notificationList').innerHTML = '';
+    }
+
+    // --- INITIALIZATION ---
+    window.onload = function(){
+        // No mock data will load automatically. 'products' will be retrieved from localStorage or start as an empty array.
+        renderProducts();
+        renderNotifications();
+        // Ensure the form starts in Add mode
+        setFormMode('add'); 
+    }
+</script>
+</body>
+</html>

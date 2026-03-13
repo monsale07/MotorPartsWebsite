@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Login</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* Custom style to ensure the page fills the screen and uses dark theme */
+body {
+    background: linear-gradient(135deg, #1f1f1f 0%, #0a0a0a 100%); 
+    color: #e0e0e0;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+}
+.login-card {
+    background: #2c2c2c;
+    border: 1px solid #ff4500;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+input[type="text"], input[type="password"] {
+    background-color: #383838;
+    color: #e0e0e0;
+    border: 1px solid #555;
+}
+input[type="text"]:focus, input[type="password"]:focus {
+    border-color: #ff4500;
+    box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.5);
+}
+.login-btn {
+    background-color: #ff4500;
+    transition: background-color 0.3s;
+}
+.login-btn:hover {
+    background-color: #e63e00;
+}
+</style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+<div class="login-card p-8 rounded-lg w-full max-w-sm">
+    <h1 class="text-3xl font-bold text-center text-[#ff4500] mb-6">MOTOSHOPPING ADMIN</h1>
+    <p class="text-center text-gray-400 mb-8">Sign in to manage orders.</p>
+    
+    <div class="space-y-4">
+        <div>
+            <label for="username" class="block text-sm font-medium mb-1">Username</label>
+            <input type="text" id="username" placeholder="admin" class="w-full p-3 rounded-md focus:ring-2 focus:ring-[#ff4500]" required>
+        </div>
+        <div>
+            <label for="password" class="block text-sm font-medium mb-1">Password</label>
+            <input type="password" id="password" placeholder="password" class="w-full p-3 rounded-md focus:ring-2 focus:ring-[#ff4500]" required>
+        </div>
+    </div>
+    
+    <button onclick="handleLogin()" class="login-btn w-full text-white font-bold p-3 rounded-md mt-6 shadow-md">
+        Login
+    </button>
+    
+    <p id="errorMsg" class="text-red-500 text-center mt-4 hidden"></p>
+</div>
+
+<script>
+    const DUMMY_USERNAME = "admin";
+    const DUMMY_PASSWORD = "password";
+
+    function handleLogin() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const errorMsg = document.getElementById('errorMsg');
+        
+        errorMsg.classList.add('hidden');
+
+        if (username === DUMMY_USERNAME && password === DUMMY_PASSWORD) {
+            // Successful Login
+            localStorage.setItem("adminLoggedIn", "true");
+            // Redirect to the dashboard
+            window.location.href = "admin_dashboard.html"; 
+        } else {
+            // Failed Login
+            errorMsg.textContent = "Invalid username or password. (Try admin/password)";
+            errorMsg.classList.remove('hidden');
+        }
+    }
+
+    // Check if already logged in
+    if (localStorage.getItem("adminLoggedIn") === "true") {
+        window.location.href = "admin_dashboard.html";
+    }
+</script>
+
+</body>
+</html>
