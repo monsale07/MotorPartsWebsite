@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoShopping Master System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        // --- PAALALA: ILAGAY DITO ANG IYONG FIREBASE CONFIG ---
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Global functions para sa Login/Logout
+        window.loginCustomer = async (email, password) => {
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showPage('customer-dashboard');
+            } catch (error) {
+                alert("Login Failed: " + error.message);
+            }
+        };
+
+        window.logout = async () => {
+            await signOut(auth);
+            localStorage.removeItem("adminLoggedIn");
+            showPage('customer-login');
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                showPage('customer-dashboard');
+            } else if (!localStorage.getItem("adminLoggedIn")) {
+                showPage('customer-login');
+            }
+        });
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #1f1f1f 0%, #0a0a0a 100%);
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .page-section { display: none; }
+        .active { display: block; }
+        .card { background: #2c2c2c; border: 1px solid #ff4500; }
+        .btn-orange { background-color: #ff4500; transition: 0.3s; }
+        .btn-orange:hover { background-color: #e63e00; }
+    </style>
+</head>
+<body>
+
+    <div id="customer-login" class="page-section active flex items-center justify-center min-height-screen p-10">
+        <div class="card p-8 rounded-lg shadow-xl w-full max-w-md text-center">
+            <h1 class="text-3xl font-bold text-[#ff4500] mb-6">MotoShopping</h1>
+            <input type="email" id="cust-email" placeholder="Email" class="w-full p-3 mb-4 rounded bg-[#383838] border border-gray-600">
+            <input type="password" id="cust-pass" placeholder="Password" class="w-full p-3 mb-4 rounded bg-[#383838] border border-gray-600">
+            <button onclick="handleCustLogin()" class="btn-orange w-full p-3 rounded font-bold text-white">Login as Customer</button>
+            <p class="mt-4 text-sm">Are you an admin? <a href="#" onclick="showPage('admin-login')" class="text-[#ff4500] underline">Click here</a></p>
+        </div>
+    </div>
+
+    <div id="admin-login" class="page-section flex items-center justify-center min-height-screen p-10">
+        <div class="card p-8 rounded-lg shadow-xl w-full max-w-md text-center">
+            <h1 class="text-2xl font-bold text-[#ff4500] mb-6">Admin Portal</h1>
+            <input type="text" id="admin-user" placeholder="Admin Username" class="w-full p-3 mb-4 rounded bg-[#383838] border border-gray-600">
+            <input type="password" id="admin-pass" placeholder="Password" class="w-full p-3 mb-4 rounded bg-[#383838] border border-gray-600">
+            <button onclick="handleAdminLogin()" class="btn-orange w-full p-3 rounded font-bold text-white">Login as Admin</button>
+            <button onclick="showPage('customer-login')" class="mt-4 text-sm text-gray-400 block w-full text-center">Back to Store</button>
+        </div>
+    </div>
+
+    <div id="customer-dashboard" class="page-section">
+        <header class="bg-[#2c2c2c] p-4 text-[#ff4500] text-center text-xl font-bold border-b-2 border-[#ff4500]">
+            MOTO SHOP - CUSTOMER PANEL
+        </header>
+        <div class="p-6">
+            <h2 class="text-xl mb-4">Available Products</h2>
+            <div id="customer-products" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                </div>
+            <button onclick="logout()" class="mt-10 bg-red-600 p-2 rounded text-white">Logout</button>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" class="page-section">
+        <header class="bg-[#2c2c2c] p-4 text-[#ff4500] text-center text-xl font-bold border-b-2 border-[#ff4500]">
+            MOTO SHOP - ADMIN SYSTEM
+        </header>
+        <div class="p-6">
+            <div class="card p-4 mb-6">
+                <h3 class="text-lg font-bold mb-2">Add New Product</h3>
+                <input type="text" id="prod-name" placeholder="Product Name" class="p-2 mr-2 bg-[#383838] rounded">
+                <input type="number" id="prod-price" placeholder="Price" class="p-2 mr-2 bg-[#383838] rounded">
+                <button onclick="addProduct()" class="btn-orange p-2 rounded px-4">Add</button>
+            </div>
+            <div id="admin-product-list"></div>
+            <button onclick="logout()" class="mt-10 bg-red-600 p-2 rounded text-white">Logout Admin</button>
+        </div>
+    </div>
+
+    <script>
+        // Page Navigation Logic
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            if(pageId === 'admin-dashboard') renderAdminProducts();
+            if(pageId === 'customer-dashboard') renderCustomerProducts();
+        }
+
+        // Admin Login Logic
+        function handleAdminLogin() {
+            const user = document.getElementById('admin-user').value;
+            const pass = document.getElementById('admin-pass').value;
+            if(user === "admin" && pass === "password") {
+                localStorage.setItem("adminLoggedIn", "true");
+                showPage('admin-dashboard');
+            } else {
+                alert("Maling admin credentials!");
+            }
+        }
+
+        // Customer Login Bridge
+        function handleCustLogin() {
+            const email = document.getElementById('cust-email').value;
+            const pass = document.getElementById('cust-pass').value;
+            window.loginCustomer(email, pass);
+        }
+
+        // Product Logic (LocalStorage)
+        function addProduct() {
+            const name = document.getElementById('prod-name').value;
+            const price = document.getElementById('prod-price').value;
+            let products = JSON.parse(localStorage.getItem('products') || '[]');
+            products.push({ name, price });
+            localStorage.setItem('products', JSON.stringify(products));
+            renderAdminProducts();
+        }
+
+        function renderAdminProducts() {
+            const list = document.getElementById('admin-product-list');
+            let products = JSON.parse(localStorage.getItem('products') || '[]');
+            list.innerHTML = products.map(p => `<div class="p-2 border-b border-gray-700">${p.name} - ₱${p.price}</div>`).join('');
+        }
+
+        function renderCustomerProducts() {
+            const list = document.getElementById('customer-products');
+            let products = JSON.parse(localStorage.getItem('products') || '[]');
+            list.innerHTML = products.map(p => `
+                <div class="card p-4 rounded text-center">
+                    <h3 class="font-bold">${p.name}</h3>
+                    <p class="text-[#ff4500]">₱${p.price}</p>
+                    <button class="btn-orange text-xs p-1 mt-2 rounded">Buy Now</button>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
